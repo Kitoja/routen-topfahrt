@@ -1,0 +1,22 @@
+name: Fehler in der App
+description: Etwas funktioniert nicht
+title: "Fehler: "
+body:
+  - type: markdown
+    attributes:
+      value: Alles hier ist öffentlich. Schreib bitte keine Privatadresse hinein, auch nicht auf Bildschirmfotos.
+  - type: textarea
+    id: ablauf
+    attributes:
+      label: Was hast du gemacht, und was ist passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was hättest du erwartet?
+  - type: input
+    id: geraet
+    attributes:
+      label: Handy, Android-Version und App-Version
+      placeholder: z. B. Pixel 8, Android 15, App 1.2

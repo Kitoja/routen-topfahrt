@@ -14,6 +14,8 @@ Am 31.12.2026 mit VirusTotal geprüft: 0 von 67 Virenscannern haben etwas gefund
 2. Erlaube die Installation, wenn dein Handy danach fragt. Vielleicht kommt eine Warnung, weil die App nicht aus dem Play Store ist.
 3. Trage beim ersten Start unter „Einstellungen“ dein Zuhause ein. Dafür brauchst du kurz Internet.
 
+In den Quellen steckt schon der Stand für Version 1.3: besuchte Ziele abhaken, mit Zähler und Statistik. Die APK dazu folgt.
+
 ## Was die App kann
 
 - Tour selbst zusammenstellen oder vorschlagen lassen, dazu 30 fertige Tagesrouten
@@ -32,7 +34,7 @@ Ziele, Vorschläge und Zeitplan funktionieren nach der Einrichtung offline. Für
 
 ## Datenschutz
 
-Die App hat keine Werbung, kein Konto und keine Statistik. Zuhause, Startpunkt und Routen speichert sie nur auf deinem Handy. Daten verlassen das Handy nur, wenn du es selbst auslöst:
+Die App hat keine Werbung, kein Konto und wertet nicht aus, was du tust. Zuhause, Startpunkt und Routen speichert sie nur auf deinem Handy. Daten verlassen das Handy nur, wenn du es selbst auslöst:
 
 - Adresssuche: Die eingegebene Adresse geht an OpenStreetMap (Nominatim).
 - Route öffnen: Start und Ziele gehen an Google Maps.
@@ -47,3 +49,17 @@ SHA-256 der APK 1.2:
 ```
 54b929608755ec3e39ba5acb17c74aca529b367556118ae4a8c871a267a79ed9
 ```
+
+## Mitmachen
+
+Das Projekt ist offen. Du musst dafür nicht programmieren können:
+
+- Stimmt eine Öffnungszeit nicht mehr oder hakt etwas? [Sag Bescheid](https://github.com/Kitoja/routen-topfahrt/issues/new/choose).
+- Du hast eine Idee? Auch dafür gibt es dort eine Vorlage.
+- Du möchtest selbst etwas ändern? In [CONTRIBUTING.md](CONTRIBUTING.md) steht, wie es geht.
+
+## Lizenz
+
+Der Code steht unter der [GNU General Public License, Version 3](LICENSE). Du darfst ihn benutzen, verändern und weitergeben. Gibst du eine veränderte Fassung weiter, muss auch ihr Quellcode offen sein.
+
+Die Lizenz gilt nicht für das App-Symbol, die Partnerliste und die Öffnungszeiten. „RUHR.TOPCARD“ und die Namen der Ziele gehören ihren jeweiligen Inhabern. Für eine eigene Fassung nimm bitte einen eigenen Namen, ein eigenes Symbol und einen eigenen Paketnamen.

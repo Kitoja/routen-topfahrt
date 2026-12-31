@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Routen.Topfahrt</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="kito.css">
+<link rel="stylesheet" href="style.css">
+<script src="kito.js"></script>
+<script>
+  /* Gespeichertes Thema schon vor dem ersten Zeichnen anwenden (kein Farb-Blitzen). */
+  try { Kito.setTheme(localStorage.getItem("kitoroute-theme")); } catch (e) { /* Gold aus kito.css gilt */ }
+</script>
+</head>
+<body>
+<header id="topbar" class="k-topbar">
+  <div id="title-block">
+    <h1 class="k-topbar-name">Routen<span>.Topfahrt</span></h1>
+    <p class="k-caption" id="start-line"></p>
+  </div>
+</header>
+
+<main>
+  <section id="view-route" aria-labelledby="h-route">
+    <h2 id="h-route">Eigene Route</h2>
+    <div class="k-card start-hinweis">
+      <h3 class="k-title">Wo startest du?</h3>
+      <p class="k-caption">Leg dein Zuhause fest. Kilometer, Zeiten und Vorschläge rechnet die App dann ab dort. Unten kannst du auch einen anderen Startpunkt wählen.</p>
+      <a class="k-btn k-btn-primary" href="#einstellungen">Zuhause festlegen</a>
+    </div>
+
+    <div class="k-card">
+      <div class="felder">
+        <label class="k-field">Start und Ziel
+          <span class="k-select"><select id="startPlace" class="k-input">
+            <option value="">Zuhause</option>
+            <option value="__custom" id="customStartOption" hidden>Eigene Adresse</option>
+          </select><i data-icon="chevron-down"></i></span>
+        </label>
+        <label class="k-field">Abfahrt
+          <span class="k-select"><select id="startTime" class="k-input">
+          </select><i data-icon="chevron-down"></i></span>
+        </label>
+      </div>
+      <details id="addr-box">
+        <summary><i data-icon="pin"></i>Eigene Adresse als Start<i data-icon="chevron-down" class="auf"></i></summary>
+        <label class="k-field" for="customAddrInput">Straße, Hausnummer, PLZ und Ort</label>
+        <div class="zeile">
+          <input type="text" id="customAddrInput" class="k-input" placeholder="z. B. Hauptstraße 12, 44135 Dortmund" autocomplete="street-address" aria-describedby="customAddrStatus">
+          <button class="k-btn" id="customAddrBtn" type="button">Übernehmen</button>
+        </div>
+        <p id="customAddrStatus" class="addr-status" role="status" aria-live="polite"></p>
+        <p class="k-caption">Die Adresse bleibt auf diesem Gerät. Zum Umrechnen in Koordinaten geht sie an OpenStreetMap (Nominatim), an Google Maps erst, wenn du dort eine Route öffnest.</p>
+        <p class="k-caption">Dein festes Zuhause legst du in den <a href="#einstellungen">Einstellungen</a> fest.</p>
+      </details>
+    </div>
+
+    <div class="k-card">
+      <div class="k-card-head">
+        <h3 class="k-title">Deine Ziele</h3>
+        <span class="k-caption" id="myCount"></span>
+      </div>
+      <ol class="k-list" id="myStops"></ol>
+      <div id="add-box">
+        <label class="k-field" for="pickGoal">Ziel hinzufügen</label>
+        <div class="zeile">
+          <span class="k-select"><select id="pickGoal" class="k-input"></select><i data-icon="chevron-down"></i></span>
+          <button class="k-btn" id="addPick" type="button"><i data-icon="plus"></i>Hinzufügen</button>
+        </div>
+      </div>
+      <div class="zeile" id="myActions" hidden>
+        <button class="k-btn k-btn-small" id="optBtn" type="button">Reihenfolge optimieren</button>
+        <button class="k-btn k-btn-small k-btn-ghost" id="clearBtn" type="button">Route leeren</button>
+      </div>
+    </div>
+
+    <div id="myResult"></div>
+  </section>
+
+  <section id="view-vorschlaege" aria-labelledby="h-vorschlaege" hidden>
+    <h2 id="h-vorschlaege">Vorschläge</h2>
+    <div class="k-card start-hinweis">
+      <h3 class="k-title">Wo startest du?</h3>
+      <p class="k-caption">Vorschläge gibt es, sobald du dein Zuhause festgelegt hast.</p>
+      <a class="k-btn k-btn-primary" href="#einstellungen">Zuhause festlegen</a>
+    </div>
+    <div class="k-card">
+      <h3 class="k-title">Route vorschlagen lassen</h3>
+      <p class="k-caption">Passende Ziele werden angehängt, bis Kilometer, Stopps oder Rückkehrzeit erreicht sind.</p>
+      <div class="felder">
+        <label class="k-field">Gegend
+          <span class="k-select"><select id="genRegion" class="k-input">
+            <option value="alle">Ganz egal</option>
+            <option value="nah">Nahbereich (bis ca. 70 km)</option>
+            <option value="sauerland">Sauerland &amp; Seen</option>
+            <option value="dortmund">Dortmund &amp; Umgebung</option>
+            <option value="mitte">Mittleres Ruhrgebiet</option>
+            <option value="west">Westliches Ruhrgebiet</option>
+            <option value="niederrhein">Niederrhein</option>
+            <option value="bergisch">Bergisches Land</option>
+            <option value="muensterland">Münsterland</option>
+          </select><i data-icon="chevron-down"></i></span>
+        </label>
+        <label class="k-field">Erstes Ziel (freiwillig)
+          <span class="k-select"><select id="genStart" class="k-input"></select><i data-icon="chevron-down"></i></span>
+        </label>
+        <label class="k-field">Höchstens Kilometer
+          <span class="k-select"><select id="genMaxKm" class="k-input">
+            <option value="200">ca. 200 km</option>
+            <option value="250" selected>ca. 250 km</option>
+            <option value="300">ca. 300 km</option>
+            <option value="350">ca. 350 km</option>
+            <option value="450">ca. 450 km</option>
+            <option value="9999">Kein Limit</option>
+          </select><i data-icon="chevron-down"></i></span>
+        </label>
+        <label class="k-field">Höchstens Stopps
+          <span class="k-select"><select id="genMaxStops" class="k-input">
+            <option value="2">2 Stopps</option>
+            <option value="3" selected>3 Stopps</option>
+            <option value="4">4 Stopps</option>
+            <option value="5">5 Stopps</option>
+          </select><i data-icon="chevron-down"></i></span>
+        </label>
+        <label class="k-field">Spätestens zurück
+          <span class="k-select"><select id="genBack" class="k-input">
+            <option value="1140" selected>19:00 Uhr</option>
+            <option value="1200">20:00 Uhr</option>
+            <option value="1260">21:00 Uhr</option>
+            <option value="1320">22:00 Uhr</option>
+            <option value="1380">23:00 Uhr</option>
+            <option value="1440">Mitternacht</option>
+            <option value="99999">Egal</option>
+          </select><i data-icon="chevron-down"></i></span>
+        </label>
+      </div>
+      <button class="k-btn k-btn-primary k-btn-wide" id="genBtn" type="button">Route vorschlagen</button>
+    </div>
+    <div id="genResult" aria-live="polite"></div>
+    <h3 class="zwischen">Fertige Tagesrouten</h3>
+    <p class="k-caption">Ziele, die nah beieinander liegen, als Rundtour ab und bis <span class="start-short">Zuhause</span>. <span id="ausgelassen"></span></p>
+    <div id="routeGrid"></div>
+  </section>
+
+  <section id="view-ziele" aria-labelledby="h-ziele" hidden>
+    <h2 id="h-ziele">Alle 100 Gratis-Ziele</h2>
+    <div class="k-card tag" id="stat">
+      <p class="tag-zahl" id="statZahl"></p>
+      <div id="statBalken"></div>
+      <p class="fakten" id="statFakten"></p>
+      <details id="statMehr"><summary>Statistik ansehen<i data-icon="chevron-down" class="auf"></i></summary>
+        <h3 class="k-overline">Nach Art</h3>
+        <ul class="stat-liste" id="statArt"></ul>
+        <h3 class="k-overline">Zuletzt abgehakt</h3>
+        <ul class="stat-liste" id="statZuletzt"></ul>
+      </details>
+    </div>
+    <label class="k-search"><i data-icon="search"></i>
+      <input type="search" id="goalSearch" class="k-input" placeholder="Ziel oder Ort suchen" aria-label="Ziele durchsuchen" autocomplete="off">
+    </label>
+    <div class="filter" id="goalFilter" role="group" aria-label="Ziele filtern">
+      <button class="k-btn k-btn-small" type="button" data-filter="alle"></button>
+      <button class="k-btn k-btn-small" type="button" data-filter="offen"></button>
+      <button class="k-btn k-btn-small" type="button" data-filter="besucht"></button>
+    </div>
+    <p class="k-caption" id="goalInfo" role="status"></p>
+    <ul class="k-list" id="goalList"></ul>
+  </section>
+
+  <section id="view-einstellungen" aria-labelledby="h-einstellungen" hidden>
+    <h2 id="h-einstellungen">Einstellungen</h2>
+    <h3 class="zwischen">Zuhause</h3>
+    <div class="k-card" id="home-box">
+      <p class="k-caption" id="homeNow"></p>
+      <label class="k-field" for="homeInput">Straße, Hausnummer, PLZ und Ort</label>
+      <div class="zeile">
+        <input type="text" id="homeInput" class="k-input" placeholder="z. B. Hauptstraße 12, 44135 Dortmund" autocomplete="street-address" aria-describedby="homeStatus">
+        <button class="k-btn" id="homeBtn" type="button">Speichern</button>
+      </div>
+      <p id="homeStatus" class="addr-status" role="status" aria-live="polite"></p>
+      <p class="k-caption">Die Adresse bleibt auf diesem Gerät. Zum Umrechnen in Koordinaten geht sie an OpenStreetMap (Nominatim), an Google Maps erst, wenn du dort eine Route öffnest.</p>
+      <div class="zeile" id="homeReset" hidden><button class="k-btn k-btn-small k-btn-ghost" id="homeResetBtn" type="button">Zuhause löschen</button></div>
+    </div>
+    <h3 class="zwischen">Besuchte Ziele</h3>
+    <div class="k-card" id="reset-box">
+      <p class="k-caption" id="resetInfo"></p>
+      <button class="k-btn k-btn-small" id="resetBtn" type="button">Alle Haken löschen</button>
+      <div class="zeile" id="resetFrage" role="group" aria-label="Wirklich alle Haken löschen?" hidden>
+        <p>Wirklich alle Haken löschen?</p>
+        <button class="k-btn k-btn-small" id="resetNein" type="button">Behalten</button>
+        <button class="k-btn k-btn-small loeschen" id="resetJa" type="button">Löschen</button>
+      </div>
+    </div>
+    <h3 class="zwischen">Design</h3>
+    <p class="k-caption">Der Wechsel wirkt sofort und bleibt gespeichert.</p>
+    <div id="theme-list" class="k-themes" role="group" aria-label="Design wählen"></div>
+    <h3 class="zwischen">So wird gerechnet</h3>
+    <div class="k-card text">
+      <p>Alle Kilometer sind aus den Koordinaten geschätzt (Luftlinie × 1,3) und mit „ca.“ markiert.</p>
+      <p>Fahrzeiten: ca. 65 km/h vom und zum Startpunkt, ca. 45 km/h zwischen den Stopps.</p>
+      <p>Aufenthalt: Bei 49 von 100 Zielen nennt Google, wie lange Besucher üblicherweise bleiben. Gerechnet wird mit der Mitte dieser Spanne. Bei den übrigen Zielen gilt ein Richtwert nach Art des Ziels. Auf beides kommen 10 % dazu.</p>
+      <p>Vor Ort kann es kürzer oder länger dauern. Rot heißt: Du bist erst nach 19:00 Uhr zurück.</p>
+      <p>Öffnungszeiten rechnet die App nicht ein. Prüfe sie vor der Fahrt auf der Webseite des Ziels, vor allem an Feiertagen und in den Ferien.</p>
+    </div>
+    <h3 class="zwischen">Daten</h3>
+    <div class="k-card text">
+      <p>Partnerliste der RUHR.TOPCARD 2026 („Eintritt frei“, einmalig je Karte), Stand 30.12.2026, Quelle ruhrtopcard.de.</p>
+      <p>Öffnungszeiten: Stand 31.12.2026, von den Webseiten der Betreiber, bei 13 Zielen laut Google. Diese sind gekennzeichnet.</p>
+      <p>Zuhause, Startpunkt, Abfahrtszeit, eigene Route, besuchte Ziele und Design speichert die App nur auf diesem Gerät.</p>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="k-toast" role="status" hidden></div>
+
+<nav class="k-tabbar" id="tabbar" aria-label="Hauptmenü">
+  <a href="#route"><img src="nav/route.png" alt="">Route</a>
+  <a href="#vorschlaege"><img src="nav/vorschlaege.png" alt="">Vorschläge</a>
+  <a href="#ziele"><img src="nav/ziele.png" alt="">Ziele</a>
+  <a href="#einstellungen"><img src="nav/einstellungen.png" alt="">Einstellungen</a>
+</nav>
+
+<script>Kito.icons();</script>
+<script src="daten.js"></script>
+<script src="logik.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

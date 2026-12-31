@@ -1,0 +1,9 @@
+# Bauergebnisse
+build/
+*.apk
+*.idsig
+
+# Schlüssel gehören nie ins Repo
+*.keystore
+*.jks
+*.p12

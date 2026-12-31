@@ -1,0 +1,22 @@
+name: Angabe stimmt nicht
+description: Öffnungszeit, Webseite, Adresse oder Aufenthalt ist falsch oder veraltet
+title: "Angabe: "
+body:
+  - type: input
+    id: ziel
+    attributes:
+      label: Welches Ziel?
+      placeholder: z. B. Zoo Dortmund
+    validations:
+      required: true
+  - type: textarea
+    id: richtig
+    attributes:
+      label: Was stimmt nicht, und wie ist es richtig?
+    validations:
+      required: true
+  - type: input
+    id: quelle
+    attributes:
+      label: Woher weißt du das?
+      description: Am besten ein Link zur Webseite des Ziels.

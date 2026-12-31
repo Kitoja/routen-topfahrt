@@ -1,0 +1,134 @@
+/* Routen.Topfahrt: Aufbau der App. Farben, Masse und Bausteine kommen aus kito.css. */
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body { min-height: 100vh; padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+main { max-width: 760px; margin: 0 auto; padding: 0 var(--space-16) var(--space-28); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.3; }
+h2 { margin: var(--space-16) 0 var(--space-12); font-size: 21px; }
+a { color: var(--accent-text); }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+.k-card + .k-card, #myResult > *, #genResult > * { margin-top: var(--space-12); }
+.zwischen { margin: var(--space-28) 0 var(--space-4); font-size: 18px; }
+.zwischen + .k-card, .zwischen + .k-caption + div { margin-top: var(--space-12); }
+.text p { margin: 0; } .text p + p { margin-top: var(--space-10); }
+
+/* ---------- Kopf und Tab-Leiste ---------- */
+#topbar { position: sticky; top: 0; z-index: 20; padding-top: calc(var(--space-8) + env(safe-area-inset-top, 0px)); }
+#title-block { flex: 1; min-width: 0; }
+#start-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+/* Ohne Zuhause und Startpunkt (nur Fassung zum Weitergeben): Hinweis statt Rechnung */
+body:not(.ohne-start) .start-hinweis, .ohne-start #myResult, .ohne-start #optBtn,
+.ohne-start #view-vorschlaege > :not(h2):not(.start-hinweis) { display: none; }
+.start-hinweis .k-btn { margin-top: var(--space-12); }
+/* Aktives Symbol leuchtet in der Akzentfarbe des Themas */
+#tabbar a[aria-current="page"] img { filter: brightness(1.12) drop-shadow(0 0 5px var(--accent-text)); }
+#toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 60; width: calc(100% - 2 * var(--space-16)); transform: translateX(-50%); }
+
+/* ---------- Felder ---------- */
+.felder { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-12); }
+.k-caption + .felder { margin-top: var(--space-12); }
+.felder + .k-btn { margin-top: var(--space-14); }
+.k-select { position: relative; display: block; min-width: 0; }
+.k-select select { appearance: none; -webkit-appearance: none; padding-right: 40px; text-overflow: ellipsis; cursor: pointer; }
+.k-select option { background: var(--surface); color: var(--text); }
+.k-select .k-icon { position: absolute; right: var(--space-12); top: 50%; transform: translateY(-50%); color: var(--accent-text); pointer-events: none; }
+.zeile { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.zeile > .k-input, .zeile > .k-select { flex: 1 1 220px; width: auto; min-width: 0; }
+.k-field + .zeile { margin-top: 6px; }
+#addr-box { margin-top: var(--space-12); border-top: 1px solid var(--line); }
+#addr-box summary { display: flex; align-items: center; gap: var(--space-8); min-height: var(--tap); margin-bottom: calc(-1 * var(--space-10)); font-weight: 600; cursor: pointer; list-style: none; }
+#addr-box summary::-webkit-details-marker { display: none; }
+#addr-box[open] summary { margin-bottom: 0; }
+#addr-box .k-icon { color: var(--accent-text); }
+.auf { margin-left: auto; transition: transform 160ms ease; }
+details[open] > summary .auf { transform: rotate(180deg); }
+.addr-status { margin: var(--space-8) 0; color: var(--dim); font-size: 14px; }
+.addr-status:empty { margin: var(--space-4) 0; }
+.addr-status.err { color: var(--neg); } .addr-status.ok { color: var(--pos); }
+
+/* ---------- Eigene Route ---------- */
+.stopp { gap: var(--space-10); }
+.stopp .k-item-main .k-title, .stopp .k-item-main .k-caption { white-space: normal; }
+.stopp-nr { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--text); font-weight: 700; font-size: 14px; flex: none; }
+.stopp-knoepfe { display: flex; flex: none; margin-right: calc(-1 * var(--space-10)); }
+.stopp-knoepfe .k-iconbtn { width: var(--tap-small); height: var(--tap-small); }
+.stopp-knoepfe .k-icon { width: 20px; height: 20px; }
+.stopp-knoepfe .hoch .k-icon { transform: rotate(180deg); }
+.k-iconbtn:disabled { opacity: 0.42; cursor: not-allowed; }
+@media (max-width: 520px) {
+  /* Schmal: Name ueber die ganze Breite, Knoepfe neben der zweiten Zeile */
+  .stopp { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 0 var(--space-10); padding-bottom: var(--space-4); }
+  .stopp .k-item-main { display: contents; }
+  .stopp .k-title { grid-column: 2 / -1; }
+  .stopp .k-caption { grid-column: 2; }
+  .stopp .stopp-knoepfe { grid-column: 3; }
+}
+#myStops:not(:empty) + #add-box { padding-top: var(--space-12); border-top: 1px solid var(--line); }
+#myActions { margin-top: var(--space-12); }
+
+/* ---------- Tageskarte: Rueckkehr gross, Rest klein, darunter der Zeitplan ---------- */
+.tag .k-title { font-size: 17px; }
+.tag-zahl { margin: var(--space-8) 0 var(--space-4); font-family: var(--font-display); font-size: 32px; line-height: 1.1; font-weight: 650; letter-spacing: -0.03em; }
+.tag-zahl small { margin-right: var(--space-8); color: var(--dim); font-family: var(--font-sans); font-size: 14px; font-weight: 400; letter-spacing: 0; }
+/* Nach 19 Uhr zurueck: nur rot, ohne Hinweis */
+.tag.spaet { border-color: var(--neg); }
+.tag.spaet .tag-zahl, .plan .zeit.spaet { color: var(--neg); }
+.fakten { display: flex; flex-wrap: wrap; gap: 2px var(--space-16); margin: 0; color: var(--dim); font-size: 14px; }
+.fakten b { color: var(--text); font-weight: 650; }
+.tag .k-notice { margin-top: var(--space-12); }
+.tag .zeile { margin-top: var(--space-14); }
+.tag details { margin-top: var(--space-8); border-top: 1px solid var(--line); }
+.tag summary { display: flex; align-items: center; min-height: var(--tap); color: var(--accent-text); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.tag summary::-webkit-details-marker { display: none; }
+.plan { position: relative; margin-top: var(--space-16); }
+.plan::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
+details .plan { margin-top: var(--space-4); }
+.plan li { position: relative; padding: 0 0 var(--space-14) 26px; overflow-wrap: anywhere; }
+.plan li:last-child { padding-bottom: 0; }
+.plan li::before { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border: 2px solid var(--accent-text); border-radius: 50%; background: var(--elev); }
+.plan li.stop::before { background: var(--accent-text); }
+.plan .fahrt { margin-bottom: 2px; }
+.plan .zeit { font-weight: 700; }
+#routeGrid { display: grid; gap: var(--space-12); }
+
+/* ---------- Ziele ---------- */
+.web-link { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--tap); color: var(--accent-text); font-size: 14px; font-weight: 600; }
+.web-link .k-icon { width: 18px; height: 18px; }
+.plan .stop .web-link { margin-bottom: calc(-1 * var(--space-10)); }
+#home-box .k-field { margin-top: var(--space-12); }
+#homeReset { margin-top: var(--space-12); }
+#goalInfo { padding: var(--space-8) 0 0; }
+.ziel .k-item-main .k-title, .ziel .k-item-main .k-caption { white-space: normal; }
+.ziel .k-item-end b { display: block; color: var(--text); font-size: 15px; }
+.ziel .k-iconbtn { margin-right: calc(-1 * var(--space-10)); }
+.ziel .k-iconbtn .k-icon { color: var(--accent-text); }
+.ziel .k-iconbtn[aria-pressed="true"]:not(:hover) { background: transparent; }
+
+/* ---------- Besuchte Ziele ---------- */
+.knopfreihe { display: flex; flex-wrap: wrap; gap: 0 var(--space-20); }
+.besucht { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.kasten { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--line-strong); border-radius: 6px; flex: none; }
+.kasten .k-icon { width: 16px; height: 16px; stroke-width: 3; visibility: hidden; }
+.besucht[aria-pressed="true"] { color: var(--pos); }
+.besucht[aria-pressed="true"] .kasten { border-color: var(--pos); background: var(--pos); color: #000; }
+.besucht[aria-pressed="true"] .k-icon { visibility: visible; }
+.plan .stop .besucht { margin-bottom: calc(-1 * var(--space-10)); }
+.war-da .k-title { color: var(--dim); }
+#stat { margin-bottom: var(--space-12); }
+#stat .tag-zahl { margin-top: 0; }
+#stat .k-overline { margin: var(--space-12) 0 0; color: var(--dim); }
+.balken { display: block; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--high); }
+.balken i { display: block; height: 100%; border-radius: inherit; background: var(--accent-text); }
+#statBalken { margin: var(--space-8) 0 var(--space-10); }
+.stat-liste li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--space-12); padding: var(--space-8) 0; font-size: 14px; }
+.stat-liste span { overflow-wrap: anywhere; }
+.stat-liste b { font-weight: 650; white-space: nowrap; }
+.stat-liste .balken { grid-column: 1 / -1; height: 6px; }
+.filter { display: flex; gap: var(--space-8); margin-top: var(--space-12); }
+.filter .k-btn { flex: 1 1 0; min-width: 0; padding: 0 var(--space-8); }
+.filter .k-btn[aria-pressed="true"] { border-color: var(--accent-text); background: var(--accent-soft); }
+#reset-box .k-btn { margin-top: var(--space-12); }
+#resetFrage p { flex: 1 0 100%; margin: var(--space-12) 0 0; font-weight: 600; }
+#resetFrage .k-btn { margin-top: 0; }
+.loeschen { border-color: var(--neg); color: var(--neg); }
