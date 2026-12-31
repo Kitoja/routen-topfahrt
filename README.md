@@ -8,6 +8,8 @@ Eine kleine Android-App für alle, die eine RUHR.TOPCARD 2026 haben. Sie hilft d
 
 [Routen.Topfahrt-1.2-Weitergabe.apk](https://github.com/Kitoja/routen-topfahrt/releases/download/v1.2/Routen.Topfahrt-1.2-Weitergabe.apk) (Version 1.2, ab Android 8)
 
+Am 31.12.2026 mit VirusTotal geprüft: 0 von 67 Virenscannern haben etwas gefunden. [Ergebnis ansehen](https://www.virustotal.com/gui/file/54b929608755ec3e39ba5acb17c74aca529b367556118ae4a8c871a267a79ed9)
+
 1. Tippe die Datei auf dem Handy an.
 2. Erlaube die Installation, wenn dein Handy danach fragt. Vielleicht kommt eine Warnung, weil die App nicht aus dem Play Store ist.
 3. Trage beim ersten Start unter „Einstellungen“ dein Zuhause ein. Dafür brauchst du kurz Internet.
